@@ -1,0 +1,4 @@
+101c101
+< check_antennas -report_file $env(REPORTS_DIR)/antenna.log -report_violating_nets
+---
+> # CM-R 2026-12-09: check_antennas removed (segfault in ant::check_antennas, OpenROAD 2.0-12381); repair_antennas kept

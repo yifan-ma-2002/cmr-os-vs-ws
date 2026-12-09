@@ -1,0 +1,17 @@
+95,96c95,102
+<       assign z_output_o[2*col_index  ] = reg_out_data[cntrl_engine_i.z_read_row_index][col_index][  BITW-1:0   ];
+<       assign z_output_o[2*col_index+1] = reg_out_data[cntrl_engine_i.z_read_row_index][col_index][2*BITW-1:BITW];
+---
+>       // [yosys-compat 2026-12-08] explicit row select; Height=8 and z_read_row_index is 3 bits, so every index is in range.
+>       logic [2*BITW-1:0] z_sel;
+>       always_comb begin
+>         z_sel = reg_out_data[0][col_index];
+>         for (int r = 1; r < Height; r++) if (cntrl_engine_i.z_read_row_index == r) z_sel = reg_out_data[r][col_index];
+>       end
+>       assign z_output_o[2*col_index  ] = z_sel[  BITW-1:0   ];
+>       assign z_output_o[2*col_index+1] = z_sel[2*BITW-1:BITW];
+110c116,117
+<         assign acc_operand[row_index][col_index]    = reg_out_data[row_index][col_index][cntrl_engine_i.z_read_reg_index[0]*BITW +: BITW];
+---
+>         // [yosys-compat 2026-12-08] explicit 2:1 select of the same BITW slice
+>         assign acc_operand[row_index][col_index]    = cntrl_engine_i.z_read_reg_index[0] ? reg_out_data[row_index][col_index][2*BITW-1:BITW] : reg_out_data[row_index][col_index][BITW-1:0];

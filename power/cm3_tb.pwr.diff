@@ -1,0 +1,53 @@
+120a121,146
+> `ifdef CM3_PWR_DATA
+>   // cm_power_20261209: pseudo-random FP16 operands in (-2,2), exponent 12..15, random mantissa; replaces {-1,0,1} data.
+>   function automatic [15:0] pwr16(input integer s, input integer i, input integer j);
+>     reg [31:0] x; begin
+>       x = (32'(s)*32'h9E3779B1) ^ (32'(i)*32'h85EBCA77) ^ (32'(j)*32'hC2B2AE3D);
+>       x = x ^ (x>>15); x = x*32'h2C1B3C6D; x = x ^ (x>>12); x = x*32'h297A2D39; x = x ^ (x>>15);
+>       pwr16 = {x[31], 5'(12 + x[1:0]), x[11:2]};
+>     end endfunction
+> `endif
+> 
+> `ifdef CM3_GL
+>   // cm_power_20261209: gate-level netlist driven with identical inputs; outputs compared every cycle.
+>   logic gl_busy, gl_done, gl_cdone, gl_req, gl_we; logic [31:0] gl_addr, gl_be; logic [255:0] gl_wdata; logic [`CM3_IDW-1:0] gl_rdid;
+>   cm3_os_synth_top gl(.clk_i(clk_i), .rst_ni(rst_ni), .start_i(core_start), .clear_i(core_clear), .m_i(m_i), .n_i(n_i), .k_i(k_i),
+>     .busy_o(gl_busy), .done_o(gl_done), .clear_done_o(gl_cdone), .req_o(gl_req), .we_o(gl_we), .addr_o(gl_addr), .wdata_o(gl_wdata),
+>     .be_o(gl_be), .rd_id_o(gl_rdid), .gnt_i(gnt_i), .rvalid_i(rvalid_i), .rid_i(rid_i), .rdata_i(rdata_i));
+>   longint gl_cyc=0, gl_mis_ctrl=0, gl_mis_pay=0, gl_first=-1;
+>   always @(negedge clk_i) if(rst_ni) begin
+>     gl_cyc++;
+>     if({gl_busy,gl_done,gl_cdone,gl_req}!=={core_busy,core_done,core_clear_done,req_o}) begin gl_mis_ctrl++; if(gl_first<0) gl_first=gl_cyc; end
+>     if(req_o && ({gl_we,gl_addr,gl_be,gl_rdid}!=={we_o,addr_o,be_o,rd_id_o} || (we_o && gl_wdata!==wdata_o))) begin gl_mis_pay++; if(gl_first<0) gl_first=gl_cyc; end
+>   end
+>   initial begin string df; if($value$plusargs("GLDUMP=%s",df)) begin $dumpfile(df); $dumpvars(0, gl); end end
+>   final $display("GL_EQ cycles=%0d ctrl_mismatch=%0d payload_mismatch=%0d first=%0d", gl_cyc, gl_mis_ctrl, gl_mis_pay, gl_first);
+> `endif
+> 
+141a168,172
+> `ifdef CM3_PWR_DATA
+>   localparam bit pwr_mode = 1'b1;  // cm_power: integer reference model does not apply to random FP16 data
+> `else
+>   localparam bit pwr_mode = 1'b0;
+> `endif
+162a194,196
+> `ifdef CM3_PWR_DATA
+>     return pwr16(1,mm,kk);
+> `else
+163a198
+> `endif
+166a202,204
+> `ifdef CM3_PWR_DATA
+>     return pwr16(2,kk,nn);
+> `else
+167a206
+> `endif
+332c371
+<           if(!general_fp && !inexact[midx] && dut.engine.ce_operands[ii][jj][2] !== h(partial[midx])) $fatal(1,"feedback/C0 operand mismatch");
+---
+>           if(!general_fp && !pwr_mode && !inexact[midx] && dut.engine.ce_operands[ii][jj][2] !== h(partial[midx])) $fatal(1,"feedback/C0 operand mismatch");
+395c434
+<         assert((general_fp || inexact[mm*npad+nn] || worddata[16*int'(a[1])+:16]===h(partial[mm*npad+nn])) && kcount[mm*npad+nn]==k) else $fatal(1,"final memory/order mismatch");
+---
+>         assert((general_fp || pwr_mode || inexact[mm*npad+nn] || worddata[16*int'(a[1])+:16]===h(partial[mm*npad+nn])) && kcount[mm*npad+nn]==k) else $fatal(1,"final memory/order mismatch");

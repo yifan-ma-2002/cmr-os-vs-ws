@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright 2026 Yifan Ma. SPDX-License-Identifier: Apache-2.0 (see LICENSE_SW)
-"""WSM v1 round runner (2026-11-13, Claude cloud workspace).
+"""WSM v1 round runner (2026-11-13, cloud Linux container).
 import os; CMR_WS = os.environ.get('CMR_WS', '.')  # root of the original research workspace (see scripts/README.md)
 Stages: identity | build_gate | gate | build_v5 | build_ws | ws_smoke | ws_holdout | os_holdout.
 Build flags for OS mirror run_holdout.py / run_q2.py (2026-10-26)."""
@@ -40,7 +40,7 @@ def identity():
         if m and name:
             cos = list((REPO / '.bender/git/checkouts').glob(name + '-*'))
             pins[name] = {'lock': m.group(1), 'checkouts': [sh('git', '-C', str(c), 'rev-parse', 'HEAD') for c in cos]}
-    v = {'date_utc': now(), 'environment': 'Claude cloud workspace (Anthropic cloud container), NOT the Ubuntu VM',
+    v = {'date_utc': now(), 'environment': 'cloud Linux container, NOT the Ubuntu VM',
          'verilator': sh(VL, '--version'), 'verilator_source': os.environ.get('CMR_VL_SOURCE', 'unknown'),
          'bender': sh(str(BENDER), '--version'),
          'compiler': sh('g++', '--version').splitlines()[0], 'python': sys.version.split()[0], 'kernel': sh('uname', '-r'), 'nproc': os.cpu_count(),

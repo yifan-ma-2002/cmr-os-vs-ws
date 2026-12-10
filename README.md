@@ -61,7 +61,7 @@ WS is faster only at batch 1 (by 13.8 %). Even there, it draws 22 % more power b
 
 ### 4. Side result
 
-While studying the original O-POPE under memory stalls, we found and fixed a stall-related correctness issue. A report to the upstream project is being prepared; details will be added afterward.
+While studying the original O-POPE under memory stalls, we independently reproduced and root-caused a stall-related correctness issue in its accumulator control FSM (`ACC_Z_RELOAD_Y_ENGINE` in `opope_ctrl.sv`). The upstream developers had already fixed it on the `pgalfano/mempool` branch (commit `a534d87`, August 2026), but that fix has not yet been merged into `main`. Our fix is functionally equivalent, and our stall test matrix independently confirms it: all 47 previously failing cases pass, and all 49 previously passing cases keep cycle-identical timing.
 
 ## Methodology
 

@@ -1,5 +1,5 @@
 # Copyright 2026 Yifan Ma. SPDX-License-Identifier: Apache-2.0 (see LICENSE_SW)
-"""cm_power_20261209: parse OpenROAD report_power outputs and compute energy per decode step."""
+"""Parse OpenROAD report_power outputs and compute energy per decode step."""
 import re, json, sys
 from pathlib import Path
 P = Path(__file__).resolve().parent

@@ -89,7 +89,7 @@ This repository is the code and data for the later phases of the study described
 | Table 3 and Figure 3 (WS vs. fixed OS) | `results/power_summary.json`, `docs/figs/fig_ratios.png` |
 | Post-route timing, area and power flow | `synth/`, `pnr/`, `power/` |
 
-The profiling phase (equal-runtime and writeback-backpressure measurements) used the public O-POPE revision `76e544b` unchanged with passive probes, and its probe scripts are not part of this repository.
+Profiling (equal-runtime and writeback-backpressure measurements) was done on public O-POPE `76e544b` without modifying its RTL; those probe scripts are not included here.
 
 ## Methodology
 

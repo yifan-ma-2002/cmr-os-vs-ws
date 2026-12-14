@@ -6,7 +6,7 @@ A controlled study of a fixed 8×8 FP16 outer-product GEMM array (derived from [
 
 **Short answer.** In this setting, the supply logic matters more than the dataflow. With well-designed operand supply, a fixed output-stationary (OS) design matches or beats a weight-stationary (WS) design on LLM decode: on time × area at every batch size from 1 to 16, and on energy at every batch size measured (1, 8, 16).
 
-📝 A longer write-up in Chinese is available in [docs/index.md](docs/index.md) (published via [GitHub Pages](https://root233.github.io/cmr-os-vs-ws/)).
+📝 A longer write-up in Chinese is available on [GitHub Pages](https://root233.github.io/cmr-os-vs-ws/) (source: [docs/index.md](docs/index.md)).
 
 ![Architecture](docs/figs/fig_arch.png)
 
@@ -61,7 +61,35 @@ WS is faster only at batch 1 (by 13.8 %). Even there, it draws 22 % more power b
 
 ### 4. Side result
 
-While studying the original O-POPE under memory stalls, we independently reproduced and root-caused a stall-related correctness issue in its accumulator control FSM (`ACC_Z_RELOAD_Y_ENGINE` in `opope_ctrl.sv`). The upstream developers had already fixed it on the `pgalfano/mempool` branch (commit `a534d87`, August 2026), but that fix has not yet been merged into `main`. Our fix is functionally equivalent, and our stall test matrix independently confirms it: all 47 previously failing cases pass, and all 49 previously passing cases keep cycle-identical timing.
+While studying the original O-POPE under memory stalls, we independently reproduced and root-caused a stall-related correctness issue in its accumulator control FSM (`ACC_Z_RELOAD_Y_ENGINE` in `opope_ctrl.sv`). The upstream developers had already fixed it on the `pgalfano/mempool` branch (commit `a534d87`, August 2026), but that fix has not yet been merged into `main`. Our fix is functionally equivalent, and our stall test matrix independently confirms it: of its 96 test configurations, all 47 that previously produced wrong results now produce 0 errors, and the other 49 keep cycle-identical timing.
+
+## Quick Check (no EDA tools needed)
+
+The zero-fit cycle model in `model/` reproduces the RTL cycle counts of the shared-bank experiments exactly. With plain Python 3:
+
+```bash
+python3 model/cm3_proto.py 8 896 896 BASE 1x4   # T_external = 355131  (original supply, 1x4)
+python3 model/cm3_proto.py 8 896 896 BASE 2x2   # T_external = 381064  (original supply, 2x2)
+python3 model/cm3_proto.py 8 896 896 V5   1x4   # T_external = 228851  (in-flight prefetch, -35.6 %)
+python3 model/cm3_proto.py 8 896 896 V5   2x2   # T_external = 306620  (in-flight prefetch, -19.5 %)
+python3 model/cm3_proto.py 8 896 896 V5A  1x4   # T_external = 203546  (+ A-operand packing)
+python3 model/ws_model.py  1 896 896            # WS core, one (1, 896, 896) GEMM
+```
+
+Arguments are `M K N CONFIG MODE`; `CONFIG` is `BASE`, `V5` or `V5A`, and `MODE` is `1x4` or `2x2`. `T_external` is counted from job start to the final write acknowledgement, the same convention as the RTL testbench.
+
+## Relation to the Research Writeup
+
+This repository is the code and data for the later phases of the study described in the accompanying research writeup:
+
+| Writeup | Here |
+| --- | --- |
+| Table 1 (1×4 vs. 2×2) and Table 2 (in-flight prefetching) | `model/cm3_proto.py` (see Quick Check) and `rtl/cm3_core.sv` |
+| Weight-stationary core | `rtl/cm3_ws_core.sv`, `model/ws_model.py` |
+| Table 3 and Figure 3 (WS vs. fixed OS) | `results/power_summary.json`, `docs/figs/fig_ratios.png` |
+| Post-route timing, area and power flow | `synth/`, `pnr/`, `power/` |
+
+The profiling phase (equal-runtime and writeback-backpressure measurements) used the public O-POPE revision `76e544b` unchanged with passive probes, and its probe scripts are not part of this repository.
 
 ## Methodology
 
@@ -110,11 +138,11 @@ Main variant defines for `cm3_core.sv`:
 | `CM3_MODE_2X2` | 2×2 output organization |
 | `CM3_NEXT_REGS=1`, `CM3_INFLIGHT_LOOK=1` | V5 prefetch |
 
-See [`scripts/README.md`](scripts/README.md) for how the scripts fit together. These are the scripts used in the study rather than a one-command flow.
+See [`scripts/README.md`](scripts/README.md) for how the scripts fit together. These are the archival scripts used in the study, not a one-command flow: they expect the original workspace's per-variant overlay directories, which are merged into `rtl/cm3_core.sv` here. The `model/` scripts run standalone.
 
 ## Dependencies
 
-- O-POPE `pulp-platform/opope` (snapshot `2457078a`) and its Bender-locked dependencies (`fpnew`, `hci`, `hwpe-stream`, ...)
+- O-POPE `pulp-platform/opope` at public revision `76e544b` and its Bender-locked dependencies (`fpnew`, `hci`, `hwpe-stream`, ...). The experiments ran on a local working copy recorded as `2457078a`, which is `76e544b` plus local test and evidence commits; its upstream `rtl/`, `Bender.yml` and `Bender.lock` are identical to `76e544b`, so `76e544b` gives the same build inputs.
 - Verilator 5.034
 - Yosys 0.33
 - OpenROAD 2.0-12381 with OpenROAD-flow-scripts `6ab15b47`

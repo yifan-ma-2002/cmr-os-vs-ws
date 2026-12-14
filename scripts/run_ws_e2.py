@@ -40,7 +40,7 @@ def identity():
         if m and name:
             cos = list((REPO / '.bender/git/checkouts').glob(name + '-*'))
             pins[name] = {'lock': m.group(1), 'checkouts': [sh('git', '-C', str(c), 'rev-parse', 'HEAD') for c in cos]}
-    v = {'date_utc': now(), 'environment': 'cloud Linux container, NOT the Ubuntu VM',
+    v = {'date_utc': now(), 'environment': 'Linux container',
          'verilator': sh(VL, '--version'), 'verilator_source': os.environ.get('CMR_VL_SOURCE', 'unknown'),
          'bender': sh(str(BENDER), '--version'),
          'compiler': sh('g++', '--version').splitlines()[0], 'python': sys.version.split()[0], 'kernel': sh('uname', '-r'), 'nproc': os.cpu_count(),

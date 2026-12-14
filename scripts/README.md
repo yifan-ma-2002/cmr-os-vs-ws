@@ -2,9 +2,11 @@
 
 These are the scripts used in the study, cleaned of machine-specific paths. They are **not** a turnkey flow: they assume the original research workspace layout, whose root is given by the environment variable `CMR_WS` (default `.`):
 
-- `$CMR_WS/src/opope/opope`: the O-POPE checkout (snapshot `2457078a`) with `bender` dependencies resolved.
+- `$CMR_WS/src/opope/opope`: the O-POPE checkout (public revision `76e544b`; the original runs used a local working copy, `2457078a`, with identical upstream RTL and `Bender.lock`) with `bender` dependencies resolved.
 - `$CMR_WS/tools/bender`: the Bender binary.
 - `CMR_VERILATOR`: path to Verilator 5.034, the pinned evidence version.
+
+In that workspace each design variant lived in its own overlay directory (`round/overlay_v5`, `apack/rtl_overlay_apack`, `tilecnt/…`, `apipe/…`, `deep/…`). In this repository the same variants are merged into `rtl/cm3_core.sv` and selected with the defines listed in the main README, so the scripts' overlay paths, intermediate inputs (`/tmp/flist_core.f`, `ref/exploration_environment.json`, `power/wsl_out/`, `power/act/`) and `tb/frozen_fp16_reference.py`'s helper module `mechanism_model` are **not** included. The scripts document exactly how each number was produced; they will not run unmodified from a fresh clone.
 
 | Script | Role |
 |---|---|

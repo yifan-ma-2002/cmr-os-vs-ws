@@ -2,7 +2,7 @@
 
 This repository builds on the O-POPE outer-product GEMM engine and its dependencies from the PULP platform.
 
-- O-POPE: https://github.com/pulp-platform/opope (snapshot `2457078a`), © ETH Zurich and University of Bologna, Solderpad Hardware License v0.51 / Apache 2.0.
+- O-POPE: https://github.com/pulp-platform/opope (public revision `76e544b`), © ETH Zurich and University of Bologna, Solderpad Hardware License v0.51 / Apache 2.0.
 - HCI: https://github.com/pulp-platform/hci, © ETH Zurich and University of Bologna, Solderpad Hardware License v0.51.
 
 Modified copies of upstream files included here:

@@ -6,7 +6,7 @@ A controlled study of a fixed 8×8 FP16 outer-product GEMM array (derived from [
 
 **Short answer.** In this setting, the supply logic matters more than the dataflow. With well-designed operand supply, a fixed output-stationary (OS) design matches or beats a weight-stationary (WS) design on LLM decode: on time × area at every batch size from 1 to 16, and on energy at every batch size measured (1, 8, 16).
 
-📝 A longer write-up in Chinese is available on [GitHub Pages](https://root233.github.io/cmr-os-vs-ws/) (source: [docs/index.md](docs/index.md)).
+📝 A longer write-up in Chinese is available on [GitHub Pages](https://yifan-ma-2002.github.io/cmr-os-vs-ws/) (source: [docs/index.md](docs/index.md)).
 
 ![Architecture](docs/figs/fig_arch.png)
 

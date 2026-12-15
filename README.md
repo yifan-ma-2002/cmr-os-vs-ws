@@ -6,7 +6,7 @@ A controlled study of a fixed 8×8 FP16 outer-product GEMM array (derived from [
 
 **Short answer.** In this setting, the supply logic matters more than the dataflow. With well-designed operand supply, a fixed output-stationary (OS) design matches or beats a weight-stationary (WS) design on LLM decode: on time × area at every batch size from 1 to 16, and on energy at every batch size measured (1, 8, 16).
 
-📝 A longer write-up in Chinese is available on [GitHub Pages](https://yifan-ma-2002.github.io/cmr-os-vs-ws/) (source: [docs/index.md](docs/index.md)).
+📝 A longer write-up is available on GitHub Pages in [English](https://yifan-ma-2002.github.io/cmr-os-vs-ws/en/) and [Chinese](https://yifan-ma-2002.github.io/cmr-os-vs-ws/) (source: [docs/en/index.md](docs/en/index.md), [docs/index.md](docs/index.md)).
 
 ![Architecture](docs/figs/fig_arch.png)
 
@@ -124,7 +124,7 @@ synth/    Yosys synthesis wrappers and scripts
 pnr/      ORFS design configs, global-route patch, RCX STA + power script
 power/    Gate-level activity flow (cell models, streaming VCD toggle counter, activity mapper)
 results/  Machine-readable summary of the final frequency/power numbers
-docs/     Blog post (Chinese) and figures
+docs/     Blog post (Chinese; English in docs/en/) and figures
 ```
 
 Main variant defines for `cm3_core.sv`:

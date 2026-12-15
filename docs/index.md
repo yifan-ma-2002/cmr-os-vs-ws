@@ -2,6 +2,8 @@
 title: "给小型 AI 加速器选数据流：一次从 RTL 到布线和功耗的对照实验"
 ---
 
+<p style="text-align: right;">中文 · <a href="en/" lang="en" hreflang="en">English</a></p>
+
 # 给小型 AI 加速器选数据流：一次从 RTL 到布线和功耗的对照实验
 
 *Yifan Ma · 2026 年 12 月 · 代码与数据：[GitHub 仓库](https://github.com/{{ site.github.repository_nwo }})*
